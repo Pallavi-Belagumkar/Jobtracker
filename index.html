@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KodNest · Job Portal</title>
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* custom smooth scroll & transitions */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* fixed navbar offset */
+        .pt-nav {
+            padding-top: 5rem;
+        }
+        /* card hover effect */
+        .job-card {
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+        }
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.02);
+        }
+        /* background overlay for all pages */
+        .page-container {
+            position: relative;
+            min-height: calc(100vh - 5rem);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .page-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4); /* dark overlay for readability */
+            z-index: 1;
+        }
+        .page-content {
+            position: relative;
+            z-index: 2;
+            color: white; /* default text color on dark backgrounds, but cards override */
+        }
+        /* active nav link */
+        .nav-link.active {
+            color: #4f46e5;
+            border-bottom: 2px solid #4f46e5;
+        }
+        /* sticky filter sidebar */
+        .sticky-sidebar {
+            position: sticky;
+            top: 6rem;
+            align-self: start;
+        }
+        /* digest page: hide secondary panel (not used) */
+        .digest-page .secondary-panel {
+            display: none;
+        }
+        .digest-page .primary-workspace {
+            flex: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 antialiased">
+
+<!-- fixed navbar -->
+<nav class="fixed top-0 left-0 w-full bg-white shadow-md z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 overflow-x-auto whitespace-nowrap">
+            <div class="flex space-x-6 text-sm font-medium" id="nav-links">
+                <a href="#home" class="nav-link text-gray-700 hover:text-indigo-600">Home</a>
+                <a href="#about" class="nav-link text-gray-700 hover:text-indigo-600">About</a>
+                <a href="#dashboard" class="nav-link text-gray-700 hover:text-indigo-600">Dashboard</a>
+                <a href="#saved" class="nav-link text-gray-700 hover:text-indigo-600">Saved</a>
+                <a href="#digest" class="nav-link text-gray-700 hover:text-indigo-600">Digest</a>
+                <a href="#resume" class="nav-link text-gray-700 hover:text-indigo-600">Resume</a>
+                <a href="#settings" class="nav-link text-gray-700 hover:text-indigo-600">Settings</a>
+                <a href="#privacy" class="nav-link text-gray-700 hover:text-indigo-600">Privacy</a>
+                <a href="#terms" class="nav-link text-gray-700 hover:text-indigo-600">Terms</a>
+                <a href="#contact" class="nav-link text-gray-700 hover:text-indigo-600">Contact</a>
+                <a href="#submission" class="nav-link text-gray-700 hover:text-indigo-600">Submission</a>
+                <a href="#readiness" class="nav-link text-gray-700 hover:text-indigo-600">Readiness</a>
+                <a href="#test" class="nav-link text-gray-700 hover:text-indigo-600">Test</a>
+                <a href="#ship" class="nav-link text-gray-700 hover:text-indigo-600">Ship</a>
+                <a href="#proof" class="nav-link text-gray-700 hover:text-indigo-600">Proof</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- main content area (pushes below navbar) -->
+<main class="pt-nav" id="main-content">
+    <!-- dynamic content injected via JS -->
+</main>
+
+<script>
+    (function() {
+        // ---------- BACKGROUND IMAGE MAPPING ----------
+        const backgrounds = {
+            home: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80',
+            about: 'https://images.unsplash.com/photo-1521737711867-0c4ed1b9c0f7?auto=format&fit=crop&w=1920&q=80',
+            dashboard: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1920&q=80',
+            saved: 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1920&q=80',
+            digest: 'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=1920&q=80',
+            resume: 'https://images.unsplash.com/photo-1586281380349-632531f7d5c8?auto=format&fit=crop&w=1920&q=80',
+            settings: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1920&q=80',
+            privacy: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1920&q=80',
+            terms: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80',
+            contact: 'https://images.unsplash.com/photo-1423666639041-f56000c27a9a?auto=format&fit=crop&w=1920&q=80',
+            submission: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=1920&q=80',
+            readiness: 'https://images.unsplash.com/photo-1434626881859-194d67b2b86f?auto=format&fit=crop&w=1920&q=80',
+            test: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1920&q=80',
+            ship: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80',
+            proof: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=80'
+        };
+
+        // ---------- MOCK DATA ----------
+        const jobs = [
+            { id: 1, title: 'Senior Frontend Engineer', company: 'Stripe', location: 'San Francisco', mode: 'Remote', experience: 'Senior', description: 'Build react components', skills: ['react','typescript'], postedDays: 1, source: 'LinkedIn', salary: '$160k-190k', applyUrl: 'https://stripe.com/jobs', matchScore: 85, fullDescription: 'We are looking for a Senior Frontend Engineer to lead the development of our component library.' },
+            { id: 2, title: 'Product Manager', company: 'Notion', location: 'New York', mode: 'Hybrid', experience: 'Mid', description: 'Lead product roadmap', skills: ['product','agile'], postedDays: 3, source: 'Indeed', salary: '$140k-170k', applyUrl: 'https://notion.com/careers', matchScore: 72, fullDescription: 'Notion is seeking a Product Manager to drive our roadmap.' },
+            { id: 3, title: 'Backend Developer (Go)', company: 'Cloudflare', location: 'Austin', mode: 'Remote', experience: 'Mid', description: 'Build distributed systems', skills: ['go','kubernetes'], postedDays: 0, source: 'LinkedIn', salary: '$150k-180k', applyUrl: 'https://cloudflare.com/careers', matchScore: 68, fullDescription: 'Join Cloudflare to build high-performance distributed systems.' },
+            { id: 4, title: 'UX Designer', company: 'Figma', location: 'San Francisco', mode: 'Hybrid', experience: 'Entry', description: 'Design systems', skills: ['figma','ui'], postedDays: 2, source: 'LinkedIn', salary: '$120k-140k', applyUrl: 'https://figma.com/careers', matchScore: 91, fullDescription: 'Figma is looking for a UX Designer to work on our design system team.' },
+            { id: 5, title: 'DevOps Engineer', company: 'Datadog', location: 'Boston', mode: 'Remote', experience: 'Senior', description: 'Infrastructure as code', skills: ['aws','terraform'], postedDays: 5, source: 'Greenhouse', salary: '$155k-200k', applyUrl: 'https://datadog.com/careers', matchScore: 60, fullDescription: 'Senior DevOps Engineer to manage our cloud infrastructure.' },
+            { id: 6, title: 'Data Scientist', company: 'Spotify', location: 'New York', mode: 'Hybrid', experience: 'Mid', description: 'Recommendation systems', skills: ['python','sql'], postedDays: 1, source: 'LinkedIn', salary: '$145k-175k', applyUrl: 'https://spotify.com/jobs', matchScore: 88, fullDescription: 'Help Spotify improve music recommendations.' },
+            { id: 7, title: 'Full Stack Engineer', company: 'Linear', location: 'Remote', mode: 'Remote', experience: 'Mid', description: 'Typescript, node', skills: ['react','node'], postedDays: 0, source: 'LinkedIn', salary: '$140k-165k', applyUrl: 'https://linear.app/careers', matchScore: 79, fullDescription: 'Full Stack Engineer to build features across the stack.' },
+            { id: 8, title: 'Technical Writer', company: 'Vercel', location: 'Remote', mode: 'Remote', experience: 'Entry', description: 'Docs', skills: ['writing','markdown'], postedDays: 4, source: 'Indeed', salary: '$90k-110k', applyUrl: 'https://vercel.com/careers', matchScore: 55, fullDescription: 'Create and maintain documentation for Vercel products.' },
+            { id: 9, title: 'Security Engineer', company: 'Cloudflare', location: 'Austin', mode: 'Remote', experience: 'Senior', description: 'Application security', skills: ['security','pen testing'], postedDays: 2, source: 'LinkedIn', salary: '$170k-210k', applyUrl: 'https://cloudflare.com/careers', matchScore: 82, fullDescription: 'Join Cloudflare to lead security initiatives.' },
+            { id: 10, title: 'iOS Engineer', company: 'Spotify', location: 'New York', mode: 'Hybrid', experience: 'Mid', description: 'Build iOS features', skills: ['swift','ios'], postedDays: 1, source: 'LinkedIn', salary: '$150k-190k', applyUrl: 'https://spotify.com/jobs', matchScore: 74, fullDescription: 'Develop innovative features for the Spotify iOS app.' },
+            { id: 11, title: 'Android Engineer', company: 'Linear', location: 'Remote', mode: 'Remote', experience: 'Mid', description: 'Android development', skills: ['kotlin','android'], postedDays: 3, source: 'LinkedIn', salary: '$140k-175k', applyUrl: 'https://linear.app/careers', matchScore: 77, fullDescription: 'Build the Linear Android app.' },
+            { id: 12, title: 'ML Engineer', company: 'Stripe', location: 'San Francisco', mode: 'Remote', experience: 'Senior', description: 'Machine learning models', skills: ['python','tensorflow'], postedDays: 2, source: 'LinkedIn', salary: '$180k-230k', applyUrl: 'https://stripe.com/jobs', matchScore: 95, fullDescription: 'Design and deploy machine learning models for fraud detection.' }
+        ];
+
+        // saved jobs (initially some)
+        let savedJobs = JSON.parse(localStorage.getItem('savedJobs')) || [1, 3, 5, 7];
+
+        // job status
+        let jobStatus = JSON.parse(localStorage.getItem('jobStatus')) || {};
+
+        // readiness data
+        let readinessData = JSON.parse(localStorage.getItem('readinessData')) || {
+            tech: { Python: false, Java: false, DSA: false, SQL: false, "Web Development": false },
+            soft: { Communication: false, Aptitude: false, "Problem Solving": false },
+            resumeUploaded: false,
+            resumeScore: 0,
+            mockInterviewDone: false,
+            practiceTestScore: 0
+        };
+
+        // proof links
+        let proofLinks = JSON.parse(localStorage.getItem('proofLinks')) || { lovable: '', github: '', deployed: '' };
+
+        // test checklist
+        let testChecks = JSON.parse(localStorage.getItem('testChecks')) || new Array(10).fill(false);
+
+        // resume data
+        let resumeData = JSON.parse(localStorage.getItem('resumeData')) || {
+            firstName: '', middleName: '', lastName: '',
+            email: '', phone: '', address: '',
+            github: '', linkedin: '', portfolio: '',
+            summary: '',
+            education: [{ institution: '', degree: '', year: '' }],
+            certifications: '', achievements: '', skills: '', languages: '',
+            projects: [{ name: '', description: '' }],
+            experience: [{ title: '', company: '', duration: '', description: '' }]
+        };
+
+        // ---------- HELPER FUNCTIONS ----------
+        function saveSaved() { localStorage.setItem('savedJobs', JSON.stringify(savedJobs)); }
+        function saveJobStatus() { localStorage.setItem('jobStatus', JSON.stringify(jobStatus)); }
+        function saveReadiness() { localStorage.setItem('readinessData', JSON.stringify(readinessData)); }
+        function saveProofLinks() { localStorage.setItem('proofLinks', JSON.stringify(proofLinks)); }
+        function saveTestChecks() { localStorage.setItem('testChecks', JSON.stringify(testChecks)); }
+        function saveResumeData() { localStorage.setItem('resumeData', JSON.stringify(resumeData)); }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Applied': return 'bg-blue-100 text-blue-800';
+                case 'Rejected': return 'bg-red-100 text-red-800';
+                case 'Selected': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-2 rounded shadow-lg z-50';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function showJobModal(job) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white p-8 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+                    <div class="flex justify-between items-start">
+                        <h2 class="text-2xl font-bold">${escapeHtml(job.title)}</h2>
+                        <button class="text-2xl" onclick="this.closest('.fixed').remove()">&times;</button>
+                    </div>
+                    <p><strong>Company:</strong> ${escapeHtml(job.company)}</p>
+                    <p><strong>Location:</strong> ${escapeHtml(job.location)} · ${escapeHtml(job.mode)}</p>
+                    <p><strong>Experience:</strong> ${escapeHtml(job.experience)}</p>
+                    <p><strong>Salary:</strong> ${escapeHtml(job.salary)}</p>
+                    <p><strong>Skills:</strong> ${escapeHtml(job.skills.join(', '))}</p>
+                    <hr class="my-4">
+                    <p><strong>Full Description:</strong></p>
+                    <p>${escapeHtml(job.fullDescription)}</p>
+                    <div class="mt-6 flex gap-3">
+                        <a href="${job.applyUrl}" target="_blank" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Apply Now</a>
+                        <button class="border border-gray-300 px-4 py-2 rounded hover:bg-gray-50" onclick="this.closest('.fixed').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // ---------- PAGE RENDERERS ----------
+        function renderHome() {
+            return `
+                <div class="text-center py-12">
+                    <h1 class="text-4xl font-bold text-white">Your Career, Accelerated.</h1>
+                    <p class="mt-4 text-lg text-gray-200 max-w-2xl mx-auto">Intelligent job matching & placement readiness, all in one place.</p>
+                    <button onclick="window.location.hash='#dashboard'" class="mt-8 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition">Get Started →</button>
+                </div>
+            `;
+        }
+
+        function renderAbout() {
+            return `
+                <div class="flex justify-center py-12">
+                    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-md">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">About KodNest</h2>
+                        <p class="text-gray-700 mb-4">KodNest is a premium job portal designed to accelerate your career. We combine intelligent job matching with placement readiness tools and an AI‑powered resume builder.</p>
+                        <p class="text-gray-700">Our mission is to empower job seekers with the insights they need to land their dream roles.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- FIXED DASHBOARD (filter sidebar solid white, high contrast) ---
+        function renderDashboard() {
+            const locations = ['Bangalore','Hyderabad','Pune','Chennai','Mumbai','Delhi','Remote','San Francisco','New York','Austin'];
+            return `
+                <div class="flex flex-col md:flex-row gap-8 py-8">
+                    <!-- sticky filter sidebar (solid white, high contrast) -->
+                    <aside class="md:w-1/4 sticky-sidebar bg-white p-6 rounded-lg shadow-sm h-fit">
+                        <h3 class="font-semibold text-lg text-gray-900 mb-4">Filters</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Keyword</label>
+                                <input type="text" id="keywordFilter" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Location (multiple)</label>
+                                <select multiple id="locationFilter" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    ${locations.map(l => `<option>${l}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Mode</label>
+                                <div class="space-y-1 mt-1">
+                                    <label class="flex items-center text-gray-700"><input type="checkbox" id="modeRemote" class="rounded text-indigo-600 mr-2"> Remote</label>
+                                    <label class="flex items-center text-gray-700"><input type="checkbox" id="modeHybrid" class="rounded text-indigo-600 mr-2"> Hybrid</label>
+                                    <label class="flex items-center text-gray-700"><input type="checkbox" id="modeOnsite" class="rounded text-indigo-600 mr-2"> Onsite</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Experience level</label>
+                                <select id="expFilter" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">All</option><option>Entry</option><option>Mid</option><option>Senior</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="flex items-center text-gray-700"><input type="checkbox" id="showOnlyMatches" class="rounded text-indigo-600 mr-2"> Show only matches (≥40)</label>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- job list -->
+                    <div class="flex-1 space-y-4" id="job-list">
+                        ${jobs.map(job => renderJobCard(job, { showStatus: false })).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderJobCard(job, options = {}) {
+            const { showStatus = false } = options;
+            const isSaved = savedJobs.includes(job.id);
+            const status = jobStatus[job.id] || 'Not Applied';
+            const statusClass = getStatusClass(status);
+            return `
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 job-card" data-job-id="${job.id}">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900">${escapeHtml(job.title)}</h3>
+                            <p class="text-sm text-gray-600 mt-1">${escapeHtml(job.company)} · ${escapeHtml(job.location)} · ${escapeHtml(job.mode)}</p>
+                            <p class="text-sm text-gray-500 mt-2 line-clamp-2">${escapeHtml(job.description)}</p>
+                            <div class="mt-3 flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    ${job.matchScore}% match
+                                </span>
+                                ${showStatus ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">${status}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex gap-2 mt-3 sm:mt-0">
+                            <a href="${job.applyUrl}" target="_blank" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm hover:bg-indigo-700 transition">Apply</a>
+                            <button class="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-50 transition view-job" data-id="${job.id}">View</button>
+                            <button class="save-btn text-2xl ${isSaved ? 'text-yellow-500' : 'text-gray-300'} hover:text-yellow-500 transition" data-id="${job.id}">
+                                ${isSaved ? '★' : '☆'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSaved() {
+            const savedJobsList = jobs.filter(j => savedJobs.includes(j.id));
+            if (savedJobsList.length === 0) {
+                return `<p class="text-center text-white">No saved jobs yet.</p>`;
+            }
+            return `
+                <div class="max-w-3xl mx-auto py-8 space-y-3">
+                    ${savedJobsList.map(job => renderJobCard(job, { showStatus: true })).join('')}
+                </div>
+            `;
+        }
+
+        function renderDigest() {
+            const topJobs = jobs.slice(0,10);
+            const today = new Date().toLocaleDateString();
+            return `
+                <div class="max-w-3xl mx-auto py-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-white">Top 10 Jobs For You — 9AM Digest</h2>
+                        <span class="bg-indigo-600 text-white px-3 py-1 rounded-full text-sm">${today}</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${topJobs.map(job => `
+                            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 job-card">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-semibold text-gray-900">${escapeHtml(job.title)}</h3>
+                                        <p class="text-sm text-gray-600 mt-1">${escapeHtml(job.company)} · ${escapeHtml(job.location)} · ${escapeHtml(job.mode)}</p>
+                                        <div class="mt-2">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">${job.matchScore}% match</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 mt-3 sm:mt-0">
+                                        <a href="${job.applyUrl}" target="_blank" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition shadow-sm">Apply</a>
+                                        <button class="border border-gray-300 text-gray-700 px-5 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition view-job" data-id="${job.id}">View</button>
+                                        <button class="save-btn text-2xl ${savedJobs.includes(job.id) ? 'text-yellow-500' : 'text-gray-300'} hover:text-yellow-500 transition" data-id="${job.id}">
+                                            ${savedJobs.includes(job.id) ? '★' : '☆'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResume() {
+            const r = resumeData;
+            return `
+                <div class="py-8">
+                    <div class="max-w-3xl mx-auto bg-white/95 backdrop-blur-sm p-8 rounded-xl shadow-2xl">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-6">AI Resume Builder</h2>
+                        <p class="text-gray-600 mb-6">Build a professional, ATS‑friendly resume in minutes.</p>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-3 gap-3">
+                                <input id="firstName" placeholder="First name" value="${escapeHtml(r.firstName)}" class="p-3 border border-gray-300 rounded-lg">
+                                <input id="middleName" placeholder="Middle name" value="${escapeHtml(r.middleName)}" class="p-3 border border-gray-300 rounded-lg">
+                                <input id="lastName" placeholder="Last name" value="${escapeHtml(r.lastName)}" class="p-3 border border-gray-300 rounded-lg">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <input id="resumeEmail" placeholder="Email" value="${escapeHtml(r.email)}" class="p-3 border border-gray-300 rounded-lg">
+                                <input id="resumePhone" placeholder="Phone" value="${escapeHtml(r.phone)}" class="p-3 border border-gray-300 rounded-lg">
+                            </div>
+                            <input id="address" placeholder="Address" value="${escapeHtml(r.address)}" class="p-3 border border-gray-300 rounded-lg">
+                            <div class="grid grid-cols-3 gap-3">
+                                <input id="github" placeholder="GitHub URL" value="${escapeHtml(r.github)}" class="p-3 border border-gray-300 rounded-lg">
+                                <input id="linkedin" placeholder="LinkedIn URL" value="${escapeHtml(r.linkedin)}" class="p-3 border border-gray-300 rounded-lg">
+                                <input id="portfolio" placeholder="Portfolio URL" value="${escapeHtml(r.portfolio)}" class="p-3 border border-gray-300 rounded-lg">
+                            </div>
+                            <textarea id="resumeSummary" placeholder="Professional Summary" rows="3" class="p-3 border border-gray-300 rounded-lg">${escapeHtml(r.summary)}</textarea>
+                            <div id="eduSection">
+                                ${r.education.map((edu, idx) => `
+                                    <div class="border p-3 mb-2 rounded">
+                                        <input placeholder="Institution" value="${escapeHtml(edu.institution)}" class="edu-inst mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <input placeholder="Degree" value="${escapeHtml(edu.degree)}" class="edu-degree mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <input placeholder="Year" value="${escapeHtml(edu.year)}" class="edu-year w-full p-2 border rounded" data-idx="${idx}">
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button id="addEduBtn" class="text-indigo-600 text-sm">+ Add Education</button>
+
+                            <div id="projectSection">
+                                ${r.projects.map((proj, idx) => `
+                                    <div class="border p-3 mb-2 rounded">
+                                        <input placeholder="Project name" value="${escapeHtml(proj.name)}" class="proj-name mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <textarea placeholder="Description" class="proj-desc w-full p-2 border rounded" data-idx="${idx}">${escapeHtml(proj.description)}</textarea>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button id="addProjectBtn" class="text-indigo-600 text-sm">+ Add Project</button>
+
+                            <input id="certifications" placeholder="Certifications (comma separated)" value="${escapeHtml(r.certifications)}" class="p-3 border border-gray-300 rounded-lg">
+                            <textarea id="achievements" placeholder="Achievements" rows="2" class="p-3 border border-gray-300 rounded-lg">${escapeHtml(r.achievements)}</textarea>
+                            <input id="resumeSkills" placeholder="Skills (comma separated)" value="${escapeHtml(r.skills)}" class="p-3 border border-gray-300 rounded-lg">
+                            <input id="languages" placeholder="Languages (comma separated)" value="${escapeHtml(r.languages)}" class="p-3 border border-gray-300 rounded-lg">
+
+                            <div id="expSection">
+                                ${r.experience.map((exp, idx) => `
+                                    <div class="border p-3 mb-2 rounded">
+                                        <input placeholder="Title" value="${escapeHtml(exp.title)}" class="exp-title mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <input placeholder="Company" value="${escapeHtml(exp.company)}" class="exp-company mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <input placeholder="Duration" value="${escapeHtml(exp.duration)}" class="exp-duration mb-2 w-full p-2 border rounded" data-idx="${idx}">
+                                        <textarea placeholder="Description" class="exp-desc w-full p-2 border rounded" data-idx="${idx}">${escapeHtml(exp.description)}</textarea>
+                                        <button class="remove-exp text-red-600 text-sm mt-2" data-idx="${idx}">Remove</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button id="addExpBtn" class="text-indigo-600 text-sm">+ Add Experience</button>
+
+                            <div class="flex gap-3 mt-4">
+                                <button id="saveResumeBtn" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Save Resume</button>
+                                <button id="aiEnhanceBtn" class="flex-1 border border-indigo-600 text-indigo-600 py-2 rounded-lg hover:bg-indigo-50">AI Enhance</button>
+                                <button id="previewResumeBtn" class="flex-1 border border-gray-300 py-2 rounded-lg hover:bg-gray-50">Preview</button>
+                                <button id="downloadPdfBtn" class="flex-1 border border-gray-300 py-2 rounded-lg hover:bg-gray-50">Download PDF</button>
+                            </div>
+                            <div id="resumePreview" class="mt-4 p-4 bg-gray-100 rounded hidden whitespace-pre-wrap font-mono text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- FIXED SETTINGS PAGE (solid white card, high contrast) ---
+        function renderSettings() {
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="w-full max-w-2xl bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Preferences</h2>
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Role keywords</label>
+                                <input type="text" id="roleKeywords" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Preferred locations</label>
+                                <select multiple id="prefLocations" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>Bangalore</option><option>Hyderabad</option><option>Pune</option><option>Chennai</option><option>Remote</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Mode</label>
+                                <div class="flex gap-4 mt-1">
+                                    <label class="inline-flex items-center text-gray-700"><input type="checkbox" id="modeRemote" class="rounded text-indigo-600 mr-2"> Remote</label>
+                                    <label class="inline-flex items-center text-gray-700"><input type="checkbox" id="modeHybrid" class="rounded text-indigo-600 mr-2"> Hybrid</label>
+                                    <label class="inline-flex items-center text-gray-700"><input type="checkbox" id="modeOnsite" class="rounded text-indigo-600 mr-2"> Onsite</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Experience level</label>
+                                <select id="expLevel" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>Entry</option><option>Mid</option><option>Senior</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Skills (comma)</label>
+                                <input type="text" id="skills" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Min match score: <span id="scoreVal">40</span></label>
+                                <input type="range" min="0" max="100" value="40" id="minScoreSlider" class="w-full">
+                            </div>
+                            <button id="savePrefsBtn" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition">Save preferences</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- READINESS PAGE (solid white card, high contrast) ---
+        function renderReadiness() {
+            const tech = readinessData.tech;
+            const soft = readinessData.soft;
+            const total = Object.values(tech).filter(v=>v).length*2 + Object.values(soft).filter(v=>v).length*2 + (readinessData.resumeUploaded?2:0) + readinessData.resumeScore + (readinessData.mockInterviewDone?2:0) + (readinessData.practiceTestScore/100*4);
+            const max = 5*2 + 3*2 + 4 + 2 + 4;
+            const score = Math.round((total/max)*100) || 0;
+
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="max-w-3xl w-full bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Placement Readiness</h2>
+                        <div class="text-4xl font-bold text-indigo-600 mb-2">${score}%</div>
+                        <div class="w-full bg-gray-200 h-2 rounded-full mb-6"><div class="bg-indigo-600 h-2 rounded-full" style="width:${score}%"></div></div>
+
+                        <h3 class="font-semibold text-gray-900 mb-2">Technical Skills</h3>
+                        ${Object.keys(tech).map(skill => `
+                            <label class="flex items-center gap-2 text-gray-800"><input type="checkbox" class="tech-skill" data-skill="${skill}" ${tech[skill]?'checked':''}> ${skill}</label>
+                        `).join('')}
+
+                        <h3 class="font-semibold text-gray-900 mt-4 mb-2">Soft Skills</h3>
+                        ${Object.keys(soft).map(skill => `
+                            <label class="flex items-center gap-2 text-gray-800"><input type="checkbox" class="soft-skill" data-skill="${skill}" ${soft[skill]?'checked':''}> ${skill}</label>
+                        `).join('')}
+
+                        <h3 class="font-semibold text-gray-900 mt-4 mb-2">Resume Status</h3>
+                        <label class="flex items-center gap-2 text-gray-800"><input type="checkbox" id="resumeUploaded" ${readinessData.resumeUploaded?'checked':''}> Resume uploaded</label>
+                        <div class="mt-2 text-gray-800">Resume quality score: <input type="range" min="0" max="2" value="${readinessData.resumeScore}" id="resumeScore"> <span id="resumeScoreVal">${readinessData.resumeScore}/2</span></div>
+
+                        <h3 class="font-semibold text-gray-900 mt-4 mb-2">Interview Preparation</h3>
+                        <label class="flex items-center gap-2 text-gray-800"><input type="checkbox" id="mockDone" ${readinessData.mockInterviewDone?'checked':''}> Mock interview completed</label>
+                        <div class="mt-2 text-gray-800">Practice test score: <input type="range" min="0" max="100" value="${readinessData.practiceTestScore}" id="practiceScore"> <span id="practiceScoreVal">${readinessData.practiceTestScore}%</span></div>
+                        <button id="simulatePractice" class="mt-2 text-sm text-indigo-600 border border-indigo-600 px-3 py-1 rounded hover:bg-indigo-50">Take practice test (simulate)</button>
+
+                        <div class="mt-6 flex gap-3">
+                            <button id="saveReadinessBtn" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Save Progress</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TEST PAGE (solid white card, high contrast) ---
+        function renderTest() {
+            const items = ['Preferences persist','Match score correct','"Show only matches" toggle','Save job persists','Apply opens new tab','Status update persists','Status filter works','Digest generates top 10','Digest persists','No console errors'];
+            const passed = testChecks.filter(Boolean).length;
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="max-w-3xl w-full bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Test Checklist</h2>
+                        <div class="text-lg text-gray-800 mb-2">Tests Passed: ${passed}/10</div>
+                        ${passed<10 ? '<div class="text-amber-600 mb-4">Resolve all issues before shipping.</div>' : ''}
+                        <div class="space-y-2">
+                            ${items.map((item,i) => `
+                                <label class="flex items-center gap-2 text-gray-800"><input type="checkbox" class="test-check" data-index="${i}" ${testChecks[i]?'checked':''}> ${item} <span class="text-xs text-gray-500" title="How to test">ⓘ</span></label>
+                            `).join('')}
+                        </div>
+                        <button id="resetTestBtn" class="mt-4 border border-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-50">Reset Test Status</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- SHIP PAGE (solid white card, high contrast) ---
+        function renderShip() {
+            const allPassed = testChecks.every(v => v === true);
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="max-w-3xl w-full bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Ship Page</h2>
+                        ${allPassed 
+                            ? '<div class="text-green-700 bg-green-50 p-4 rounded-md border border-green-200">✅ Ship page unlocked. (Ready to deploy)</div>' 
+                            : '<div class="text-red-700 bg-red-50 p-4 rounded-md border border-red-200">🚫 Locked until all tests pass.</div>'
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- PROOF PAGE (solid white card, high contrast) ---
+        function renderProof() {
+            const testsPassed = testChecks.filter(Boolean).length;
+            const allTestsPassed = testChecks.every(v => v === true);
+            const shipped = allTestsPassed && proofLinks.lovable && proofLinks.github && proofLinks.deployed;
+
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="max-w-3xl w-full bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Job Notification Tracker Submission</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center text-gray-800">
+                                <span class="font-medium">Project Status:</span>
+                                <span class="px-3 py-1 rounded-full text-sm font-medium ${
+                                    shipped ? 'bg-green-100 text-green-800' : (allTestsPassed ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800')
+                                }">
+                                    ${shipped ? 'Shipped' : (allTestsPassed ? 'Ready to Ship' : 'In Progress')}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center text-gray-800">
+                                <span class="font-medium">Test Checklist:</span>
+                                <span class="text-gray-900">${testsPassed}/10 passed</span>
+                            </div>
+                            <hr class="border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Lovable Project Link</label>
+                                <input id="lovableLink" value="${escapeHtml(proofLinks.lovable)}" placeholder="https://..." class="w-full p-2 border border-gray-300 rounded-md text-gray-900 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">GitHub Repository Link</label>
+                                <input id="githubLink" value="${escapeHtml(proofLinks.github)}" placeholder="https://..." class="w-full p-2 border border-gray-300 rounded-md text-gray-900 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Deployed URL</label>
+                                <input id="deployedLink" value="${escapeHtml(proofLinks.deployed)}" placeholder="https://..." class="w-full p-2 border border-gray-300 rounded-md text-gray-900 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div class="flex gap-3 pt-4">
+                                <button id="saveProofLinks" class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition font-medium">Save Links</button>
+                                <button id="copyFinalBtn" class="flex-1 border border-indigo-600 text-indigo-600 px-4 py-2 rounded-md hover:bg-indigo-50 transition font-medium">Copy Final Submission</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPrivacy() {
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-md">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Privacy Policy</h2>
+                        <p class="text-gray-700 mb-4">We value your privacy. Your personal data is stored locally and never shared without consent.</p>
+                        <p class="text-gray-700">For details, contact support@kodnest.com.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTerms() {
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-md">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Terms of Service</h2>
+                        <p class="text-gray-700 mb-4">By using KodNest you agree to provide accurate information and use the platform lawfully.</p>
+                        <p class="text-gray-700">We are not responsible for third-party job listings.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContact() {
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-md">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Contact Us</h2>
+                        <p class="text-gray-700 mb-2">Email: support@kodnest.com</p>
+                        <p class="text-gray-700">Phone: +1 (555) 123-4567</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSubmission() {
+            return `
+                <div class="flex justify-center py-8">
+                    <div class="w-full max-w-2xl bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Job Notification Tracker Submission</h2>
+                        <div class="space-y-5">
+                            <div><label class="block text-sm font-medium text-gray-700">Lovable Project Link</label><input type="url" id="subLovable" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></div>
+                            <div><label class="block text-sm font-medium text-gray-700">GitHub Repository Link</label><input type="url" id="subGithub" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Deployed URL</label><input type="url" id="subDeployed" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></div>
+                            <div class="flex gap-4">
+                                <button id="subSave" class="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition">Save Links</button>
+                                <button id="subCopy" class="flex-1 border border-indigo-600 text-indigo-600 py-2 px-4 rounded-md hover:bg-indigo-50 transition">Copy Final Submission</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ---------- ROUTER ----------
+        function renderPage() {
+            const hash = window.location.hash.slice(1) || 'home';
+            const main = document.getElementById('main-content');
+            let contentHtml = '';
+
+            switch(hash) {
+                case 'home': contentHtml = renderHome(); break;
+                case 'about': contentHtml = renderAbout(); break;
+                case 'dashboard': contentHtml = renderDashboard(); break;
+                case 'saved': contentHtml = renderSaved(); break;
+                case 'digest': contentHtml = renderDigest(); break;
+                case 'resume': contentHtml = renderResume(); break;
+                case 'settings': contentHtml = renderSettings(); break;
+                case 'privacy': contentHtml = renderPrivacy(); break;
+                case 'terms': contentHtml = renderTerms(); break;
+                case 'contact': contentHtml = renderContact(); break;
+                case 'submission': contentHtml = renderSubmission(); break;
+                case 'readiness': contentHtml = renderReadiness(); break;
+                case 'test': contentHtml = renderTest(); break;
+                case 'ship': contentHtml = renderShip(); break;
+                case 'proof': contentHtml = renderProof(); break;
+                default: contentHtml = renderHome();
+            }
+
+            // Wrap content in background container with overlay
+            const bgImage = backgrounds[hash] || backgrounds.home;
+            main.innerHTML = `
+                <div class="page-container" style="background-image: url('${bgImage}');">
+                    <div class="page-overlay"></div>
+                    <div class="page-content container mx-auto px-4">
+                        ${contentHtml}
+                    </div>
+                </div>
+            `;
+
+            // highlight active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + hash) {
+                    link.classList.add('active');
+                }
+            });
+
+            // attach event listeners after rendering
+            attachEventListeners();
+        }
+
+        function attachEventListeners() {
+            // Save buttons
+            document.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id);
+                    if (savedJobs.includes(id)) {
+                        savedJobs = savedJobs.filter(x => x !== id);
+                    } else {
+                        savedJobs.push(id);
+                    }
+                    saveSaved();
+                    renderPage(); // re-render to update stars
+                });
+            });
+
+            // View job buttons
+            document.querySelectorAll('.view-job').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const job = jobs.find(j => j.id === id);
+                    if (job) showJobModal(job);
+                });
+            });
+
+            // Dashboard filters (simplified, just re-render job list on any change)
+            const filterInputs = document.querySelectorAll('#keywordFilter, #locationFilter, #modeRemote, #modeHybrid, #modeOnsite, #expFilter, #showOnlyMatches');
+            filterInputs.forEach(inp => inp?.addEventListener('input', () => applyDashboardFilter()));
+            filterInputs.forEach(inp => inp?.addEventListener('change', () => applyDashboardFilter()));
+
+            // Resume builder events
+            document.getElementById('addEduBtn')?.addEventListener('click', () => {
+                resumeData.education.push({ institution: '', degree: '', year: '' });
+                saveResumeData();
+                renderPage();
+            });
+            document.getElementById('addProjectBtn')?.addEventListener('click', () => {
+                resumeData.projects.push({ name: '', description: '' });
+                saveResumeData();
+                renderPage();
+            });
+            document.getElementById('addExpBtn')?.addEventListener('click', () => {
+                resumeData.experience.push({ title: '', company: '', duration: '', description: '' });
+                saveResumeData();
+                renderPage();
+            });
+            document.querySelectorAll('.remove-exp').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = this.dataset.idx;
+                    resumeData.experience.splice(idx, 1);
+                    saveResumeData();
+                    renderPage();
+                });
+            });
+            document.getElementById('saveResumeBtn')?.addEventListener('click', () => {
+                resumeData.firstName = document.getElementById('firstName')?.value || '';
+                resumeData.middleName = document.getElementById('middleName')?.value || '';
+                resumeData.lastName = document.getElementById('lastName')?.value || '';
+                resumeData.email = document.getElementById('resumeEmail')?.value || '';
+                resumeData.phone = document.getElementById('resumePhone')?.value || '';
+                resumeData.address = document.getElementById('address')?.value || '';
+                resumeData.github = document.getElementById('github')?.value || '';
+                resumeData.linkedin = document.getElementById('linkedin')?.value || '';
+                resumeData.portfolio = document.getElementById('portfolio')?.value || '';
+                resumeData.summary = document.getElementById('resumeSummary')?.value || '';
+                resumeData.certifications = document.getElementById('certifications')?.value || '';
+                resumeData.achievements = document.getElementById('achievements')?.value || '';
+                resumeData.skills = document.getElementById('resumeSkills')?.value || '';
+                resumeData.languages = document.getElementById('languages')?.value || '';
+
+                document.querySelectorAll('.edu-inst').forEach((inp,i) => resumeData.education[i].institution = inp.value);
+                document.querySelectorAll('.edu-degree').forEach((inp,i) => resumeData.education[i].degree = inp.value);
+                document.querySelectorAll('.edu-year').forEach((inp,i) => resumeData.education[i].year = inp.value);
+                document.querySelectorAll('.proj-name').forEach((inp,i) => resumeData.projects[i].name = inp.value);
+                document.querySelectorAll('.proj-desc').forEach((inp,i) => resumeData.projects[i].description = inp.value);
+                document.querySelectorAll('.exp-title').forEach((inp,i) => resumeData.experience[i].title = inp.value);
+                document.querySelectorAll('.exp-company').forEach((inp,i) => resumeData.experience[i].company = inp.value);
+                document.querySelectorAll('.exp-duration').forEach((inp,i) => resumeData.experience[i].duration = inp.value);
+                document.querySelectorAll('.exp-desc').forEach((inp,i) => resumeData.experience[i].description = inp.value);
+
+                saveResumeData();
+                showToast('Resume saved');
+            });
+
+            document.getElementById('aiEnhanceBtn')?.addEventListener('click', () => {
+                showToast('AI suggestions applied (simulated)');
+            });
+
+            document.getElementById('previewResumeBtn')?.addEventListener('click', () => {
+                const fullName = `${document.getElementById('firstName')?.value || ''} ${document.getElementById('middleName')?.value || ''} ${document.getElementById('lastName')?.value || ''}`.trim();
+                const email = document.getElementById('resumeEmail')?.value || '';
+                const phone = document.getElementById('resumePhone')?.value || '';
+                const address = document.getElementById('address')?.value || '';
+                const github = document.getElementById('github')?.value || '';
+                const linkedin = document.getElementById('linkedin')?.value || '';
+                const portfolio = document.getElementById('portfolio')?.value || '';
+                const summary = document.getElementById('resumeSummary')?.value || '';
+                const certs = document.getElementById('certifications')?.value || '';
+                const achievements = document.getElementById('achievements')?.value || '';
+                const skills = document.getElementById('resumeSkills')?.value || '';
+                const languages = document.getElementById('languages')?.value || '';
+
+                let eduText = '';
+                document.querySelectorAll('.edu-inst').forEach((inp,i)=>{
+                    const inst = inp.value;
+                    const deg = document.querySelectorAll('.edu-degree')[i]?.value || '';
+                    const yr = document.querySelectorAll('.edu-year')[i]?.value || '';
+                    if (inst || deg) eduText += `${inst}, ${deg}, ${yr}\n`;
+                });
+                let projText = '';
+                document.querySelectorAll('.proj-name').forEach((inp,i)=>{
+                    const name = inp.value;
+                    const desc = document.querySelectorAll('.proj-desc')[i]?.value || '';
+                    if (name) projText += `${name}: ${desc}\n`;
+                });
+                let expText = '';
+                document.querySelectorAll('.exp-title').forEach((inp,i)=>{
+                    const title = inp.value;
+                    const company = document.querySelectorAll('.exp-company')[i]?.value || '';
+                    const dur = document.querySelectorAll('.exp-duration')[i]?.value || '';
+                    const desc = document.querySelectorAll('.exp-desc')[i]?.value || '';
+                    if (title || company) expText += `${title} at ${company} (${dur})\n${desc}\n---\n`;
+                });
+                const preview = `Name: ${fullName}\nEmail: ${email}\nPhone: ${phone}\nAddress: ${address}\nGitHub: ${github}\nLinkedIn: ${linkedin}\nPortfolio: ${portfolio}\n\nSUMMARY\n${summary}\n\nSKILLS\n${skills}\nLANGUAGES\n${languages}\n\nCERTIFICATIONS\n${certs}\n\nACHIEVEMENTS\n${achievements}\n\nEDUCATION\n${eduText}\nPROJECTS\n${projText}\nEXPERIENCE\n${expText}`;
+                const previewDiv = document.getElementById('resumePreview');
+                previewDiv.classList.remove('hidden');
+                previewDiv.innerText = preview;
+            });
+
+            document.getElementById('downloadPdfBtn')?.addEventListener('click', () => {
+                const fullName = `${document.getElementById('firstName')?.value || ''} ${document.getElementById('middleName')?.value || ''} ${document.getElementById('lastName')?.value || ''}`.trim();
+                const email = document.getElementById('resumeEmail')?.value || '';
+                const phone = document.getElementById('resumePhone')?.value || '';
+                const address = document.getElementById('address')?.value || '';
+                const github = document.getElementById('github')?.value || '';
+                const linkedin = document.getElementById('linkedin')?.value || '';
+                const portfolio = document.getElementById('portfolio')?.value || '';
+                const summary = document.getElementById('resumeSummary')?.value || '';
+                const certs = document.getElementById('certifications')?.value || '';
+                const achievements = document.getElementById('achievements')?.value || '';
+                const skills = document.getElementById('resumeSkills')?.value || '';
+                const languages = document.getElementById('languages')?.value || '';
+                let eduText = '';
+                document.querySelectorAll('.edu-inst').forEach((inp,i)=>{
+                    const inst = inp.value;
+                    const deg = document.querySelectorAll('.edu-degree')[i]?.value || '';
+                    const yr = document.querySelectorAll('.edu-year')[i]?.value || '';
+                    if (inst || deg) eduText += `<li>${inst}, ${deg}, ${yr}</li>`;
+                });
+                let projText = '';
+                document.querySelectorAll('.proj-name').forEach((inp,i)=>{
+                    const name = inp.value;
+                    const desc = document.querySelectorAll('.proj-desc')[i]?.value || '';
+                    if (name) projText += `<li><strong>${name}:</strong> ${desc}</li>`;
+                });
+                let expText = '';
+                document.querySelectorAll('.exp-title').forEach((inp,i)=>{
+                    const title = inp.value;
+                    const company = document.querySelectorAll('.exp-company')[i]?.value || '';
+                    const dur = document.querySelectorAll('.exp-duration')[i]?.value || '';
+                    const desc = document.querySelectorAll('.exp-desc')[i]?.value || '';
+                    if (title || company) expText += `<li><strong>${title}</strong> at ${company} (${dur})<br>${desc}</li>`;
+                });
+
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html><head><title>${fullName} Resume</title><style>
+                        body { font-family: 'Inter', sans-serif; padding: 2rem; max-width: 900px; margin: 0 auto; }
+                        h1 { font-family: Georgia, serif; }
+                        .section { margin-top: 1.5rem; }
+                        .section h2 { border-bottom: 1px solid #ccc; padding-bottom: 0.3rem; }
+                        ul { list-style: none; padding: 0; }
+                        li { margin-bottom: 0.5rem; }
+                    </style></head>
+                    <body>
+                        <h1>${fullName}</h1>
+                        <p>${email} | ${phone} | ${address}</p>
+                        <p>${github} ${linkedin} ${portfolio}</p>
+                        <div class="section"><h2>Summary</h2><p>${summary}</p></div>
+                        <div class="section"><h2>Skills</h2><p>${skills}</p><p>Languages: ${languages}</p></div>
+                        <div class="section"><h2>Certifications</h2><p>${certs}</p></div>
+                        <div class="section"><h2>Achievements</h2><p>${achievements}</p></div>
+                        <div class="section"><h2>Education</h2><ul>${eduText}</ul></div>
+                        <div class="section"><h2>Projects</h2><ul>${projText}</ul></div>
+                        <div class="section"><h2>Experience</h2><ul>${expText}</ul></div>
+                    </body></html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+                printWindow.print();
+            });
+
+            // Settings page
+            document.getElementById('savePrefsBtn')?.addEventListener('click', () => {
+                showToast('Preferences saved (simulated)');
+            });
+            document.getElementById('minScoreSlider')?.addEventListener('input', e => {
+                document.getElementById('scoreVal').innerText = e.target.value;
+            });
+
+            // Readiness page
+            document.querySelectorAll('.tech-skill').forEach(cb => cb.addEventListener('change', function() {
+                readinessData.tech[this.dataset.skill] = this.checked;
+            }));
+            document.querySelectorAll('.soft-skill').forEach(cb => cb.addEventListener('change', function() {
+                readinessData.soft[this.dataset.skill] = this.checked;
+            }));
+            document.getElementById('resumeUploaded')?.addEventListener('change', e => readinessData.resumeUploaded = e.target.checked);
+            document.getElementById('resumeScore')?.addEventListener('input', e => {
+                readinessData.resumeScore = parseInt(e.target.value);
+                document.getElementById('resumeScoreVal').innerText = readinessData.resumeScore + '/2';
+            });
+            document.getElementById('mockDone')?.addEventListener('change', e => readinessData.mockInterviewDone = e.target.checked);
+            document.getElementById('practiceScore')?.addEventListener('input', e => {
+                readinessData.practiceTestScore = parseInt(e.target.value);
+                document.getElementById('practiceScoreVal').innerText = readinessData.practiceTestScore + '%';
+            });
+            document.getElementById('simulatePractice')?.addEventListener('click', () => {
+                readinessData.practiceTestScore = Math.min(100, readinessData.practiceTestScore + Math.floor(Math.random()*20));
+                document.getElementById('practiceScore').value = readinessData.practiceTestScore;
+                document.getElementById('practiceScoreVal').innerText = readinessData.practiceTestScore + '%';
+                showToast('Practice test completed!');
+            });
+            document.getElementById('saveReadinessBtn')?.addEventListener('click', () => {
+                saveReadiness();
+                showToast('Readiness saved');
+            });
+
+            // Test checklist
+            document.querySelectorAll('.test-check').forEach(cb => cb.addEventListener('change', function() {
+                testChecks[this.dataset.index] = this.checked;
+                saveTestChecks();
+            }));
+            document.getElementById('resetTestBtn')?.addEventListener('click', () => {
+                testChecks.fill(false);
+                saveTestChecks();
+                renderPage();
+            });
+
+            // Proof page
+            document.getElementById('saveProofLinks')?.addEventListener('click', () => {
+                proofLinks.lovable = document.getElementById('lovableLink')?.value || '';
+                proofLinks.github = document.getElementById('githubLink')?.value || '';
+                proofLinks.deployed = document.getElementById('deployedLink')?.value || '';
+                saveProofLinks();
+                showToast('Links saved');
+            });
+            document.getElementById('copyFinalBtn')?.addEventListener('click', () => {
+                const text = `JOB NOTIFICATION TRACKER — FINAL SUBMISSION\nLovable Project: ${proofLinks.lovable}\nGitHub: ${proofLinks.github}\nDeployed: ${proofLinks.deployed}`;
+                navigator.clipboard?.writeText(text).then(() => showToast('Copied')).catch(() => showToast('Copy failed'));
+            });
+
+            // Submission page
+            document.getElementById('subSave')?.addEventListener('click', () => {
+                proofLinks.lovable = document.getElementById('subLovable')?.value || '';
+                proofLinks.github = document.getElementById('subGithub')?.value || '';
+                proofLinks.deployed = document.getElementById('subDeployed')?.value || '';
+                saveProofLinks();
+                showToast('Links saved');
+            });
+            document.getElementById('subCopy')?.addEventListener('click', () => {
+                const text = `JOB NOTIFICATION TRACKER — FINAL SUBMISSION\nLovable Project: ${proofLinks.lovable}\nGitHub: ${proofLinks.github}\nDeployed: ${proofLinks.deployed}`;
+                navigator.clipboard?.writeText(text).then(() => showToast('Copied')).catch(() => showToast('Copy failed'));
+            });
+        }
+
+        function applyDashboardFilter() {
+            // simplified: just re-render the job list based on filter values (mock)
+            const jobList = document.getElementById('job-list');
+            if (jobList) {
+                jobList.innerHTML = jobs.map(job => renderJobCard(job, { showStatus: false })).join('');
+                attachEventListeners();
+            }
+        }
+
+        // listen to hash changes
+        window.addEventListener('hashchange', renderPage);
+        window.addEventListener('load', renderPage);
+    })();
+</script>
+
+</body>
+</html>
